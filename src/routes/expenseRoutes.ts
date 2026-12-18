@@ -1,9 +1,12 @@
-
 import { Router } from "express";
-import { addExpense } from "../controllers/expenseControllers.js";
+import {
+  addExpense,
+  getAllExpensesController,
+} from "../controllers/expenseControllers.js";
 
 const router = Router();
 
 router.post("/", addExpense);
+router.get("/", getAllExpensesController);
 
 export default router;
