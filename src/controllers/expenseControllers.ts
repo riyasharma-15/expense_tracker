@@ -3,6 +3,8 @@ import type { Request, Response } from "express";
 import {
   createExpense,
   getAllExpenses,
+  getExpenseById,
+  deleteExpense,
 } from "../services/expenseService.js";
 
 export async function addExpense(
@@ -129,4 +131,86 @@ export async function getAllExpensesController(
     });
   }
 }
+
+export async function getExpenseByIdController(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid expense ID.",
+    });
+    return;
+  }
+
+  try {
+    const expense = await getExpenseById(id);
+
+    if (!expense) {
+      res.status(404).json({
+        success: false,
+        message: "Expense not found.",
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Expense retrieved successfully.",
+      data: expense,
+    });
+  } catch (error) {
+    console.error("Error retrieving expense:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Internal server error while retrieving expense.",
+    });
+  }
+}
+
+export async function deleteExpenseController(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid expense ID.",
+    });
+    return;
+  }
+
+  try {
+    const deletedExpense = await deleteExpense(id);
+
+    if (!deletedExpense) {
+      res.status(404).json({
+        success: false,
+        message: "Expense not found.",
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Expense deleted successfully.",
+      data: deletedExpense,
+    });
+  } catch (error) {
+    console.error("Error deleting expense:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Internal server error while deleting expense.",
+    });
+  }
+}
+
+
  
